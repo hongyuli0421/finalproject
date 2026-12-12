@@ -13,7 +13,7 @@ Description: This project explores patterns in public health data using
     The second analysis looks at patterns in reported waterborne illness
     outbreaks in the United States.
 Depends: R (>= 4.4.0)
-Suggests: knitr, testthat, rmarkdown, pkgdown, quarto
+Suggests: knitr, testthat, rmarkdown, pkgdown, quarto, NHANES, MASS, ggplot2
 License: Artistic-2.0
 VignetteBuilder: quarto
 Encoding: UTF-8

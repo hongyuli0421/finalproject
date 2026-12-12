@@ -1,0 +1,8 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rprofile$
+^_pkgdown\.yml$
+^docs$
+^analysis$
+^\.quarto$
+^vignettes/\.quarto$
