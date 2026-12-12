@@ -2,10 +2,6 @@
 title: "BST260 Final Project Proposal"
 author: "Hongyu Li"
 format: html
-vignette: >
-  %\VignetteIndexEntry{BST260 Final Project Proposal}
-  %\VignetteEngine{quarto::html}
-  %\VignetteEncoding{UTF-8}
 ---
 
 **To:** BST260 Teaching Team, Fall 2026

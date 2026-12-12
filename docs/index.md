@@ -1,25 +1,17 @@
 # finalproject
 
-This BST260 project uses two course-approved public health datasets to
-examine BMI and blood pressure in adults aged 40 and older, and reported
-outbreak size for drinking-water and treated recreational-water
-exposures.
+Instructions and template for projects for 2026 HSPH BST260
 
-- [Read the BMI and systolic blood pressure
-  analysis](https://hongyuli0421.github.io/finalproject/articles/nhanes-bmi-blood-pressure.html).
-- [Read the waterborne outbreak
-  analysis](https://hongyuli0421.github.io/finalproject/articles/waterborne-outbreaks.html).
-- [Read the original project
-  proposal](https://hongyuli0421.github.io/finalproject/articles/proposal.html).
+Your project will be a working GitHub pages site that presents your
+interpretation of features of public health datasets.
 
-The NHANES analysis uses an educational resample rather than a research
-database. The CDC analysis describes reported outbreaks and does not
-estimate infection risk. Both reports document data sources, cleaning,
-descriptive statistics, methods, findings, and limitations.
+Please see
+[instructions](https://vjcitn.github.io/bst260project-template/articles/instructions.html)
+to set up the infrastructure for your project and to learn about
+available datasets
 
-The source files are in `vignettes/`; the reproducible website is built
-with
-[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html).
-Required analysis packages are listed in `DESCRIPTION`. The waterborne
-snapshot is supplied with this package; the NHANES dataset is available
-from the `NHANES` R package.
+Please see [project suggestion
+text](https://vjcitn.github.io/bst260project-template/articles/stubs.html)
+for some suggestions of how you might proceed with project work on
+selected datasets. More content will be added to this page in the near
+future.
