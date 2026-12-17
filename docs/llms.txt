@@ -1,4 +1,4 @@
-# BST260 Final Project
+# finalproject
 
 **Hongyu Li**
 
