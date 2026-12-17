@@ -1,0 +1,7 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rprofile$
+^\.gitignore$
+^_pkgdown\.yml$
+^docs$
+^vignettes/\.quarto$

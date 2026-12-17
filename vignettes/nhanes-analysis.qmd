@@ -1,0 +1,202 @@
+---
+title: "BMI and Systolic Blood Pressure in Adults Aged 40 and Older"
+author: "Hongyu Li"
+format: html
+vignette: >
+  %\VignetteIndexEntry{BMI and Systolic Blood Pressure}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Research question
+
+How is body mass index related to systolic blood pressure among adults aged 40 and older in the NHANES educational dataset?
+
+## Data source
+
+The data used in this analysis come from the NHANES package in R. The NHANES dataset is an educational resample based on the 2009–2010 and 2011–2012 National Health and Nutrition Examination Surveys conducted by the National Center for Health Statistics. I included records for adults aged 40 years and older.
+
+The exposure is body mass index (BMI), measured in kg/m². The outcome is average systolic blood pressure, measured in mm Hg. Age, sex, and race/ethnicity are included as adjustment variables. The NHANES teaching dataset contains some repeated participant IDs, so the number of records is larger than the number of distinct participants.
+
+Data source: https://cran.r-project.org/package=NHANES
+
+## Load and prepare the data
+
+```{r}
+library(NHANES)
+data("NHANES")
+dim(NHANES)
+adults <- subset(NHANES, Age >= 40)
+dim(adults)
+variables <- c("BMI", "BPSysAve", "Age", "Gender", "Race1")
+colSums(is.na(adults[, variables]))
+```
+
+## Descriptive statistics and visualization
+
+```{r}
+analysis_data <- adults[complete.cases(adults[, variables]), ]
+dim(analysis_data)
+nrow(adults) - nrow(analysis_data)
+length(unique(analysis_data$ID))
+summary(analysis_data[, c("Age", "BMI", "BPSysAve")])
+table(analysis_data$Gender)
+table(analysis_data$Race1)
+library(ggplot2)
+ggplot(analysis_data, aes(x = BMI, y = BPSysAve)) +
+  geom_point(alpha = 0.2) +
+  geom_smooth(method = "loess", se = FALSE, color = "blue") +
+  labs(
+    title = "BMI and Systolic Blood Pressure",
+    x = "BMI (kg/m²)",
+    y = "Average Systolic Blood Pressure (mm Hg)"
+  ) +
+  theme_minimal()
+```
+
+## Analysis and results
+
+```{r}
+analysis_data$BMI5 <- analysis_data$BMI / 5
+model1 <- lm(BPSysAve ~ BMI5, data = analysis_data)
+model2 <- lm(
+  BPSysAve ~ BMI5 + Age + Gender + Race1,
+  data = analysis_data
+)
+summary(model1)
+summary(model2)
+cluster_ci <- function(model, id) {
+  x <- model.matrix(model)
+  e <- residuals(model)
+
+  scores <- rowsum(x * as.vector(e), group = id)
+  bread <- solve(crossprod(x))
+
+  n <- nrow(x)
+  p <- ncol(x)
+  g <- length(unique(id))
+
+  variance <- (g / (g - 1)) * ((n - 1) / (n - p)) *
+    bread %*% crossprod(scores) %*% bread
+
+  estimate <- coef(model)["BMI5"]
+  se <- sqrt(diag(variance))["BMI5"]
+  critical <- qt(0.975, df = g - 1)
+
+  c(
+    estimate = estimate,
+    lower = estimate - critical * se,
+    upper = estimate + critical * se
+  )
+}
+
+results <- rbind(
+  Unadjusted = cluster_ci(model1, analysis_data$ID),
+  Adjusted = cluster_ci(model2, analysis_data$ID)
+)
+
+round(results, 3)
+```
+## Model diagnostics
+
+```{r}
+diagnostics <- data.frame(
+  fitted = fitted(model2),
+  residual = residuals(model2)
+)
+
+ggplot(diagnostics, aes(x = fitted, y = residual)) +
+  geom_point(alpha = 0.2) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_smooth(method = "loess", se = FALSE, color = "blue") +
+  labs(
+    title = "Residuals and Fitted Values",
+    x = "Fitted Systolic Blood Pressure (mm Hg)",
+    y = "Residual (mm Hg)"
+  ) +
+  theme_minimal()
+```
+## Exploratory interactions
+
+```{r}
+model_age <- lm(
+  BPSysAve ~ BMI5 * Age + Gender + Race1,
+  data = analysis_data
+)
+
+model_gender <- lm(
+  BPSysAve ~ BMI5 * Gender + Age + Race1,
+  data = analysis_data
+)
+
+model_race <- lm(
+  BPSysAve ~ BMI5 * Race1 + Age + Gender,
+  data = analysis_data
+)
+
+coef(model_age)["BMI5:Age"]
+
+coef(model_gender)["BMI5:Gendermale"]
+
+coef(model_race)[grep("BMI5:Race1", names(coef(model_race)))]
+interaction_ci <- function(model, id, term) {
+  x <- model.matrix(model)
+  e <- residuals(model)
+  scores <- rowsum(x * as.vector(e), group = id)
+  bread <- solve(crossprod(x))
+
+  n <- nrow(x)
+  p <- ncol(x)
+  g <- length(unique(id))
+
+  variance <- (g / (g - 1)) * ((n - 1) / (n - p)) *
+    bread %*% crossprod(scores) %*% bread
+
+  estimate <- unname(coef(model)[term])
+  se <- sqrt(diag(variance))[term]
+  critical <- qt(0.975, df = g - 1)
+
+  c(
+    estimate = estimate,
+    lower = estimate - critical * se,
+    upper = estimate + critical * se
+  )
+}
+
+age_result <- interaction_ci(
+  model_age, analysis_data$ID, "BMI5:Age"
+)
+
+gender_result <- interaction_ci(
+  model_gender, analysis_data$ID, "BMI5:Gendermale"
+)
+
+race_terms <- grep(
+  "BMI5:Race1",
+  names(coef(model_race)),
+  value = TRUE
+)
+
+race_results <- t(sapply(
+  race_terms,
+  function(term) interaction_ci(model_race, analysis_data$ID, term)
+))
+
+round(age_result, 3)
+
+round(gender_result, 3)
+
+round(race_results, 3)
+```
+
+## Discussion and limitations
+
+Among 4,541 records for adults aged 40 years and older, 188 were excluded because at least one analysis variable was missing. The final analysis included 4,353 records from 2,742 distinct participant IDs. The median BMI was 28.1 kg/m², and the median systolic blood pressure was 123 mm Hg.
+
+The scatterplot showed a slight upward trend, although blood pressure varied considerably among records with similar BMI values. In the adjusted model, a 5-unit higher BMI was associated with an estimated 0.89 mm Hg higher average systolic blood pressure (95% CI: 0.25 to 1.53), after accounting for age, sex, and race/ethnicity. The confidence interval accounts for repeated participant IDs.
+
+The exploratory interaction analysis suggested that the BMI–blood pressure association may vary with age. The individual confidence intervals for the sex and race/ethnicity interaction estimates included zero, so these results do not establish differences between groups. Because several interactions were explored, these findings should be interpreted cautiously.
+
+This analysis has several limitations. The NHANES data used here were adapted for teaching and include resampled records. Accounting for repeated IDs does not fully reproduce the original survey design. Blood pressure and BMI were measured during the same survey period, so this analysis cannot establish a causal relationship. Medication use, physical activity, diet, and other factors were not included in the model. Excluding records with missing values may also affect the results.
+
+<!-- We will interpret the results and limitations after running the analysis. -->
